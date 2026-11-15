@@ -211,12 +211,13 @@ export function initMobile(ipcMain: IpcMain, store: Store, pty: PtyManager): voi
         else pty.writeRaw(msg.termId, KEY_SEQ[msg.key] ?? '')
         return
       case 'scroll': {
-        // колесо мыши в формате SGR; без режима мыши (обычный shell) события ушли бы мусором в ввод
-        // одно событие = одна строка транскрипта; страница — экран минус рамка Claude (промпт, статус)
+        // PageUp/PageDown — у Claude это scroll:pageUp/pageDown, ровно страница транскрипта.
+        // Серия событий колеса не годится: Claude ускоряет прокрутку при быстрой серии и уезжает на несколько экранов.
+        // Режим мыши — признак TUI Claude; в обычном shell клавиши ушли бы мусором в ввод
         const e = mirrors.get(msg.termId)
         if (!e || !e.m.mouseTracking()) return
-        const n = Math.min(Math.max(1, msg.pages | 0), 5) * Math.max(1, e.m.rows - 8)
-        pty.writeRaw(msg.termId, `${ESC}[<${msg.dir === 'up' ? 64 : 65};1;1M`.repeat(n))
+        const n = Math.min(Math.max(1, msg.pages | 0), 5)
+        pty.writeRaw(msg.termId, `${ESC}[${msg.dir === 'up' ? 5 : 6}~`.repeat(n))
         return
       }
       case 'claude':

@@ -41,7 +41,7 @@ exit 0
 /** Содержимое bin/advterm-ask: вопрос владельцу из сессии Claude — событие `question` через hook.sh */
 export const ASK_SCRIPT_CONTENT = `#!/bin/bash
 # Advanced Terminal: вопрос владельцу из сессии Claude Code (панель «Вопросы»).
-#   advterm-ask add    --id Q1 --title "Коротко?" [--detail "Подробно…" | --detail-file f.md] [--options "да,нет,позже"]
+#   advterm-ask add    --id Q1 --title "Коротко?" [--detail "Подробно…" | --detail-file f.md] [--options "да|нет|позже"]
 #   advterm-ask update --id Q1 [--title …] [--detail … | --detail-file …] [--options …]
 #   advterm-ask close  --id Q1 [--result "что решили"]
 [ -n "$ADVTERM_TERM_ID" ] || { echo "advterm-ask: не в терминале Advanced Terminal" >&2; exit 1; }
@@ -61,7 +61,7 @@ while [ $# -gt 0 ]; do
 done
 case "$op" in
   add|update|close) ;;
-  *) echo "usage: advterm-ask add|update|close --id ID [--title T] [--detail D | --detail-file F] [--options a,b] [--result R]" >&2; exit 2 ;;
+  *) echo "usage: advterm-ask add|update|close --id ID [--title T] [--detail D | --detail-file F] [--options a|b] [--result R]" >&2; exit 2 ;;
 esac
 case "$id" in ''|*[!A-Za-z0-9_.-]*) echo "advterm-ask: --id: буквы, цифры, _ . -" >&2; exit 2 ;; esac
 [ "$op" = add ] && [ -z "$title" ] && { echo "advterm-ask: add: нужен --title" >&2; exit 2; }

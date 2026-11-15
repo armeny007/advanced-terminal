@@ -116,9 +116,14 @@ export function TerminalScreen({ route, navigation }: NativeStackScreenProps<Rou
     navigation.setOptions({
       title: term?.name ?? 'Терминал',
       headerRight: () => (
-        <Pressable onPress={menu} hitSlop={10}>
-          <Text style={{ color: C.accent, fontSize: 22 }}>⋯</Text>
-        </Pressable>
+        <View style={s.headerRight}>
+          <Pressable onPress={() => navigation.navigate('Questions', { termId })} hitSlop={10}>
+            <Text style={s.headerBtn}>Вопросы{questionCount > 0 ? ` ${questionCount}` : ''}</Text>
+          </Pressable>
+          <Pressable onPress={menu} hitSlop={10}>
+            <Text style={{ color: C.accent, fontSize: 22 }}>⋯</Text>
+          </Pressable>
+        </View>
       )
     })
   })
@@ -139,11 +144,6 @@ export function TerminalScreen({ route, navigation }: NativeStackScreenProps<Rou
           {term?.claudeSessionId ? ` · ${term.claudeSessionId.slice(0, 8)}` : ''}
           {!hostOnline ? ' · Mac не в сети' : ''}
         </Text>
-        {questionCount > 0 && (
-          <Pressable style={s.qBtn} hitSlop={8} onPress={() => navigation.navigate('Questions', { termId })}>
-            <Text style={s.qBtnText}>❓ {questionCount}</Text>
-          </Pressable>
-        )}
       </View>
       <ScrollView
         ref={scroll}
@@ -208,8 +208,8 @@ const s = StyleSheet.create({
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 6 },
   dot: { width: 9, height: 9, borderRadius: 5 },
   statusText: { color: C.muted, fontSize: 12, flex: 1 },
-  qBtn: { paddingHorizontal: 8 },
-  qBtnText: { color: C.accent, fontSize: 13, fontWeight: '600' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  headerBtn: { color: C.accent, fontSize: 15 },
   screen: { flex: 1, backgroundColor: C.surface2, marginHorizontal: 8, borderRadius: 8 },
   screenContent: { padding: 8 },
   mono: { color: C.text, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },

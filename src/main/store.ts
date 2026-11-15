@@ -15,6 +15,7 @@ import type {
   TermInfo
 } from '../shared/types'
 import { DEFAULT_CLAUDE_LAUNCH, DEFAULT_MOBILE, DEFAULT_TELEGRAM } from '../shared/types'
+import { parseOptions } from './claude/questions'
 
 /** Персистируемая часть состояния (hooksInstalled не сохраняется) */
 interface PersistedState {
@@ -69,7 +70,11 @@ function loadState(file: string): PersistedState {
     return {
       folders,
       terminals,
-      questions: Array.isArray(raw.questions) ? raw.questions : [],
+      // варианты, сохранённые одной строкой через `|` (до поддержки этого разделителя), — разбиваем
+      questions: (Array.isArray(raw.questions) ? raw.questions : []).map((q) => ({
+        ...q,
+        options: q.options.flatMap((o) => (o.label.includes('|') ? parseOptions(o.label) : [o]))
+      })),
       activeFolderId,
       projectConfigs: raw.projectConfigs && typeof raw.projectConfigs === 'object' ? raw.projectConfigs : {},
       autoResumeSessions: raw.autoResumeSessions === true,

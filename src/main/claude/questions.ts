@@ -5,7 +5,7 @@
 // (цифра варианта; «Type something» = цифра N+1, текст, Enter; при нескольких вопросах
 // в одном вызове — по порядку, в конце Enter на экране «Submit answers»).
 import { createHash } from 'crypto'
-import type { Question, QuestionAnswer } from '../../shared/types'
+import type { Question, QuestionAnswer, QuestionOption } from '../../shared/types'
 import type { PtyManager, Store } from '../contracts'
 import { sendPrompt } from '../telegram/actions'
 
@@ -49,6 +49,15 @@ export function findQuestionByKey(store: Store, key: string): Question | undefin
 /** поля advterm-ask приходят в base64 — JSON без экранирования в bash */
 const b64 = (v: unknown): string => (typeof v === 'string' ? Buffer.from(v, 'base64').toString('utf8') : '')
 
+/** варианты из advterm-ask: через `|`, а если его нет — через запятую (подписи с запятыми требуют `|`) */
+export function parseOptions(raw: string): QuestionOption[] {
+  return raw
+    .split(raw.includes('|') ? '|' : ',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((label) => ({ label }))
+}
+
 /** событие `question` от advterm-ask: {op: add|update|close, id, title, detail, options, result} */
 export function handleAskEvent(store: Store, termId: string, payload: Record<string, unknown>): void {
   const key = typeof payload.id === 'string' ? payload.id : ''
@@ -60,11 +69,7 @@ export function handleAskEvent(store: Store, termId: string, payload: Record<str
   }
   const title = b64(payload.title)
   const detail = b64(payload.detail)
-  const options = b64(payload.options)
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .map((label) => ({ label }))
+  const options = parseOptions(b64(payload.options))
   const prev = store.getState().questions.find((q) => q.id === id)
   if (payload.op === 'update') {
     if (!prev) return
