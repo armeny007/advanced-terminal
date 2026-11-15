@@ -35,7 +35,7 @@ export function initPty(ipcMain: IpcMain, store: Store): PtyManager {
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor'
     }
-    const opts = { name: 'xterm-256color', cols: 80, rows: 24, env }
+    const opts = { name: 'xterm-256color', ...sizeFor(id), env }
     let p: IPty
     if (sshHost) {
       // login-shell на удалённом хосте; события hooks возвращаются обратным туннелем
@@ -208,6 +208,13 @@ export function initPty(ipcMain: IpcMain, store: Store): PtyManager {
     return sizes.get(id) ?? { cols: 80, rows: 24 }
   }
 
+  // размер для нового pty: свой (карточка уже измерена — напр. перезапуск shell, когда
+  // ResizeObserver не сработает) или любой измеренной карточки (скрытые вкладки при старте
+  // измерить нельзя, а Claude в них возобновляется и рисует транскрипт на 80 колонок)
+  function sizeFor(id: string): { cols: number; rows: number } {
+    return sizes.get(id) ?? sizes.values().next().value ?? { cols: 80, rows: 24 }
+  }
+
   store.onChange((s) => send(IPC.stateChanged, s))
 
   // восстановление раскладки после перезапуска приложения: те же id, новые shell'ы
@@ -241,6 +248,8 @@ export function initPty(ipcMain: IpcMain, store: Store): PtyManager {
     try {
       sizes.set(id, { cols, rows })
       ptys.get(id)?.resize(cols, rows)
+      // ещё не измеренные (скрытые карточки) следуют за измеренными — см. sizeFor
+      for (const [tid, p] of ptys) if (!sizes.has(tid)) p.resize(cols, rows)
     } catch {
       // pty мог умереть между проверкой и resize
     }
