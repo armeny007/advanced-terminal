@@ -8,6 +8,7 @@ import { Folder } from './components/Folder'
 import { Sidebar } from './components/Sidebar'
 import { Dashboard } from './components/Dashboard'
 import { Questions } from './components/Questions'
+import { Artifacts } from './components/Artifacts'
 import { SessionsBrowser } from './components/SessionsBrowser'
 import { GlobalSearch } from './components/GlobalSearch'
 import type { SearchResult } from './components/GlobalSearch'
@@ -29,6 +30,7 @@ type Modal =
   | { type: 'telegram' }
   | { type: 'mobile' }
   | { type: 'questions'; termId: string | null }
+  | { type: 'artifacts'; termId: string | null }
   | null
 
 /** soloFolderId задан у окна отдельной папки (режим одной папки без вкладок) */
@@ -183,6 +185,8 @@ export default function App({ soloFolderId }: { soloFolderId?: string }): React.
         active={f.id === activeId}
         questions={state.questions}
         onOpenQuestions={(term) => setModal({ type: 'questions', termId: term.id })}
+        artifacts={state.artifacts}
+        onOpenArtifacts={(term) => setModal({ type: 'artifacts', termId: term.id })}
         highlightTermId={highlight}
         maximizeReq={maximizeReq}
         onNewTerminal={() => newTerminal()}
@@ -227,6 +231,7 @@ export default function App({ soloFolderId }: { soloFolderId?: string }): React.
           onToggleSidebar={toggleSidebar}
           onSetView={setView}
           onOpenQuestions={() => setModal({ type: 'questions', termId: null })}
+          onOpenArtifacts={() => setModal({ type: 'artifacts', termId: null })}
           onOpenSessions={() => setModal({ type: 'sessions', bindTermId: null, filterCwd: null })}
           onOpenSettings={() => setModal({ type: 'telegram' })}
           onOpenMobile={() => setModal({ type: 'mobile' })}
@@ -349,6 +354,18 @@ export default function App({ soloFolderId }: { soloFolderId?: string }): React.
           state={state}
           filterTermId={modal.termId}
           onClearFilter={() => setModal({ type: 'questions', termId: null })}
+          onOpenTerm={(term) => {
+            setModal(null)
+            revealTerm(term)
+          }}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.type === 'artifacts' && (
+        <Artifacts
+          state={state}
+          filterTermId={modal.termId}
+          onClearFilter={() => setModal({ type: 'artifacts', termId: null })}
           onOpenTerm={(term) => {
             setModal(null)
             revealTerm(term)

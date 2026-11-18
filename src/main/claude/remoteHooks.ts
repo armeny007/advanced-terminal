@@ -2,7 +2,7 @@
 // сливаем локально (та же логика, что для своей машины), записываем обратно вместе с hook.sh.
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { ASK_SCRIPT_CONTENT, HOOK_SCRIPT_CONTENT, mergeHooks, parseSettings } from './hooks'
+import { ARTIFACT_SCRIPT_CONTENT, ASK_SCRIPT_CONTENT, HOOK_SCRIPT_CONTENT, mergeHooks, parseSettings } from './hooks'
 
 const run = promisify(execFile)
 const SSH_OPTS = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15']
@@ -27,7 +27,8 @@ export async function installRemoteHooks(host: string): Promise<{ ok: boolean; e
       `mkdir -p "$HOME/.advanced-terminal/bin" "$HOME/.claude"`,
       `echo ${b64(HOOK_SCRIPT_CONTENT)} | base64 --decode > "$HOME/.advanced-terminal/hook.sh"`,
       `echo ${b64(ASK_SCRIPT_CONTENT)} | base64 --decode > "$HOME/.advanced-terminal/bin/advterm-ask"`,
-      `chmod +x "$HOME/.advanced-terminal/hook.sh" "$HOME/.advanced-terminal/bin/advterm-ask"`
+      `echo ${b64(ARTIFACT_SCRIPT_CONTENT)} | base64 --decode > "$HOME/.advanced-terminal/bin/advterm-artifact"`,
+      `chmod +x "$HOME/.advanced-terminal/hook.sh" "$HOME/.advanced-terminal/bin/advterm-ask" "$HOME/.advanced-terminal/bin/advterm-artifact"`
     ]
     if (changed) {
       parts.push(

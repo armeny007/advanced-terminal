@@ -6,6 +6,7 @@ import type {
   FolderPatch,
   MobileSettings,
   ProjectConfig,
+  Artifact,
   Question,
   RunClaudeMode,
   TelegramSettings,
@@ -36,6 +37,10 @@ export interface Store {
   removeQuestion(id: string): void
   /** снять все вопросы терминала (сессия завершилась или сменилась) */
   clearQuestions(termId: string): void
+
+  /** артефакты сессий: добавить/заменить по id, удалить */
+  upsertArtifact(a: Artifact): void
+  removeArtifact(id: string): void
 
   setHooksInstalled(v: boolean): void
   setFolderDetached(id: string, detached: boolean): void

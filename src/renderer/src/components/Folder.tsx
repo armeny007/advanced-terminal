@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { FolderInfo, Question, TermInfo } from '../../../shared/types'
+import type { Artifact, FolderInfo, Question, TermInfo } from '../../../shared/types'
 import { Menu } from '../lib/ui'
 import { STATUS_COLOR, STATUS_LABEL, statusPulses } from '../lib/status'
 import { TerminalCard } from './TerminalCard'
@@ -11,6 +11,8 @@ export function Folder({
   active,
   questions,
   onOpenQuestions,
+  artifacts,
+  onOpenArtifacts,
   highlightTermId,
   maximizeReq,
   onNewTerminal,
@@ -30,6 +32,9 @@ export function Folder({
   /** открытые вопросы сессий — счётчик в шапке терминала */
   questions: Question[]
   onOpenQuestions: (term: TermInfo) => void
+  /** артефакты сессий — счётчик в шапке терминала */
+  artifacts: Artifact[]
+  onOpenArtifacts: (term: TermInfo) => void
   highlightTermId: string | null
   /** развернуть терминал на всю папку (выбор в сайдбаре) */
   maximizeReq: { id: string; n: number } | null
@@ -132,6 +137,8 @@ export function Folder({
               onToggleMaximize={() => setMaximizedId((prev) => (prev === t.id ? null : t.id))}
               questions={questions.filter((q) => q.termId === t.id)}
               onOpenQuestions={onOpenQuestions}
+              artifactCount={t.claudeSessionId ? artifacts.filter((a) => a.sessionId === t.claudeSessionId).length : 0}
+              onOpenArtifacts={onOpenArtifacts}
               onNewClaudeSession={onNewClaudeSession}
               onOpenSessions={onOpenSessions}
               onChangeCwd={onChangeCwd}

@@ -50,6 +50,8 @@ const api: AdvTermApi = {
   onClaudeStatus: (cb) => on(IPC.claudeStatus, cb as never),
   answerQuestion: (id, answer) => ipcRenderer.invoke(IPC.questionAnswer, id, answer),
   dismissQuestion: (id) => ipcRenderer.invoke(IPC.questionDismiss, id),
+  removeArtifact: (id) => ipcRenderer.invoke(IPC.artifactRemove, id),
+  openArtifact: (id, reveal) => ipcRenderer.invoke(IPC.artifactOpen, id, reveal === true),
 
   // ui
   setFocusedTerm: (id) => ipcRenderer.send(IPC.uiSetFocusedTerm, id),

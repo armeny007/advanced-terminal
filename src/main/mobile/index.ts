@@ -87,17 +87,26 @@ export function initMobile(ipcMain: IpcMain, store: Store, pty: PtyManager): voi
   }
   store.onChange(pushState)
 
-  // --- вопросы сессий владельцу: полный список при каждом изменении ---
-  let lastQuestions = ''
-  const pushQuestions = (force = false): void => {
+  // --- вопросы и артефакты сессий: полный список при каждом изменении ---
+  const lastList: Record<'questions' | 'artifacts', string> = { questions: '', artifacts: '' }
+  const pushList = (t: 'questions' | 'artifacts', force = false): void => {
     if (!link || clients === 0) return
-    const list = store.getState().questions
-    const sig = JSON.stringify(list)
-    if (!force && sig === lastQuestions) return
-    lastQuestions = sig
-    link.send({ t: 'questions', list })
+    const s = store.getState()
+    // артефакты — только сессий, открытых сейчас в каком-то терминале (остальные телефону не показать)
+    const msg: HostMsg =
+      t === 'questions'
+        ? { t, list: s.questions }
+        : { t, list: s.artifacts.filter((a) => s.terminals.some((x) => x.claudeSessionId === a.sessionId)) }
+    const sig = JSON.stringify(msg)
+    if (!force && sig === lastList[t]) return
+    lastList[t] = sig
+    link.send(msg)
   }
-  store.onChange(() => pushQuestions())
+  const pushLists = (force = false): void => {
+    pushList('questions', force)
+    pushList('artifacts', force)
+  }
+  store.onChange(() => pushLists())
 
   // --- зеркала экранов: пока связь включена, headless xterm у каждого терминала с выводом —
   // так копится история прокрутки (телефон листает вверх), а не только последний кадр ---
@@ -197,7 +206,7 @@ export function initMobile(ipcMain: IpcMain, store: Store, pty: PtyManager): voi
     switch (msg.t) {
       case 'hello':
         link?.send(stateMsg())
-        pushQuestions(true)
+        pushLists(true)
         return
       case 'sub':
         subscribe(msg.termId)
@@ -237,6 +246,9 @@ export function initMobile(ipcMain: IpcMain, store: Store, pty: PtyManager): voi
         return
       case 'dismiss':
         store.removeQuestion(msg.id)
+        return
+      case 'artifactRemove':
+        store.removeArtifact(msg.id)
         return
     }
   }
@@ -283,7 +295,7 @@ export function initMobile(ipcMain: IpcMain, store: Store, pty: PtyManager): voi
         if (n === 0) subscribe(null) // телефон отключился — экран больше никому не нужен
         else if (hadClients === 0) {
           link?.send(stateMsg()) // первый телефон — сразу состояние
-          pushQuestions(true)
+          pushLists(true)
         }
         broadcast()
       }

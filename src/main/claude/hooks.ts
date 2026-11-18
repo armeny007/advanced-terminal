@@ -72,6 +72,41 @@ printf '{"op":"%s","id":"%s","title":"%s","detail":"%s","options":"%s","result":
   | "$(dirname "$0")/../hook.sh" question
 `
 
+/** Содержимое bin/advterm-artifact: итоговый отчёт/ссылка сессии — событие `artifact` через hook.sh */
+export const ARTIFACT_SCRIPT_CONTENT = `#!/bin/bash
+# Advanced Terminal: артефакт сессии Claude Code — итоговый отчёт или ссылка (окно «Артефакты»).
+#   advterm-artifact add    --id R1 --title "Отчёт QA" (--url https://… | --path docs/report.md) [--note "…"]
+#   advterm-artifact remove --id R1
+[ -n "$ADVTERM_TERM_ID" ] || { echo "advterm-artifact: не в терминале Advanced Terminal" >&2; exit 1; }
+op="$1"
+[ $# -gt 0 ] && shift
+id="" title="" url="" path="" note=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --id) id="$2"; shift 2 ;;
+    --title) title="$2"; shift 2 ;;
+    --url) url="$2"; shift 2 ;;
+    --path) path="$2"; shift 2 ;;
+    --note) note="$2"; shift 2 ;;
+    *) echo "advterm-artifact: неизвестный аргумент: $1" >&2; exit 2 ;;
+  esac
+done
+case "$op" in
+  add|remove) ;;
+  *) echo "usage: advterm-artifact add|remove --id ID [--title T] [--url U | --path P] [--note N]" >&2; exit 2 ;;
+esac
+case "$id" in ''|*[!A-Za-z0-9_.-]*) echo "advterm-artifact: --id: буквы, цифры, _ . -" >&2; exit 2 ;; esac
+if [ "$op" = add ]; then
+  [ -n "$title" ] || { echo "advterm-artifact: add: нужен --title" >&2; exit 2; }
+  [ -n "$url" ] || [ -n "$path" ] || { echo "advterm-artifact: add: нужен --url или --path" >&2; exit 2; }
+  case "$path" in ''|/*) ;; *) path="$PWD/$path" ;; esac
+fi
+b64() { printf '%s' "$1" | base64 | tr -d '\n'; }
+printf '{"op":"%s","id":"%s","title":"%s","url":"%s","path":"%s","note":"%s"}' \
+  "$op" "$id" "$(b64 "$title")" "$(b64 "$url")" "$(b64 "$path")" "$(b64 "$note")" \
+  | "$(dirname "$0")/../hook.sh" artifact
+`
+
 interface HookCommand {
   type?: string
   command?: string

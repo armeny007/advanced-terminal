@@ -184,6 +184,7 @@ export function TopBar({
   onToggleSidebar,
   onSetView,
   onOpenQuestions,
+  onOpenArtifacts,
   onOpenSessions,
   onOpenSettings,
   onOpenMobile,
@@ -197,6 +198,7 @@ export function TopBar({
   onToggleSidebar: () => void
   onSetView: (v: 'grid' | 'dashboard') => void
   onOpenQuestions: () => void
+  onOpenArtifacts: () => void
   onOpenSessions: () => void
   onOpenSettings: () => void
   onOpenMobile: () => void
@@ -209,6 +211,10 @@ export function TopBar({
   const deferred = state.questions.filter((q) => q.state === 'deferred').length
   const active = state.questions.length - deferred
   const qLabel = active > 0 || deferred > 0 ? ` ${active}${deferred > 0 ? ` · ${deferred} отл.` : ''}` : ''
+  // артефакты сессий, открытых сейчас в каком-то терминале
+  const artifactCount = state.artifacts.filter((a) =>
+    state.terminals.some((t) => t.claudeSessionId === a.sessionId)
+  ).length
 
   const addFolder = async (): Promise<void> => {
     const name = `Папка ${state.folders.length + 1}`
@@ -260,6 +266,9 @@ export function TopBar({
           onClick={onOpenQuestions}
         >
           Вопросы{qLabel}
+        </button>
+        <button className="btn" title="Отчёты и ссылки — итоги работы сессий" onClick={onOpenArtifacts}>
+          Артефакты{artifactCount > 0 ? ` ${artifactCount}` : ''}
         </button>
         <button className="btn" onClick={onOpenSessions}>
           Сессии

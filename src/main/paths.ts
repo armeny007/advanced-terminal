@@ -10,6 +10,8 @@ export const HOOK_SCRIPT = join(ADVTERM_DIR, 'hook.sh')
 /** команда advterm-ask для сессий Claude (вопросы владельцу); папка добавляется в PATH терминалов */
 export const BIN_DIR = join(ADVTERM_DIR, 'bin')
 export const ASK_SCRIPT = join(BIN_DIR, 'advterm-ask')
+/** команда advterm-artifact — итоговые отчёты/ссылки сессии (окно «Артефакты») */
+export const ARTIFACT_SCRIPT = join(BIN_DIR, 'advterm-artifact')
 
 export const CLAUDE_DIR = join(homedir(), '.claude')
 export const CLAUDE_SETTINGS = join(CLAUDE_DIR, 'settings.json')

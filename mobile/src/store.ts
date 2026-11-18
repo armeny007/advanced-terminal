@@ -1,7 +1,7 @@
 // Состояние приложения: минимальный внешний стор на useSyncExternalStore (без зависимостей).
 import { useSyncExternalStore } from 'react'
 import type { HostMsg, MobileFolder, MobileTerm, ScreenSeg } from '../../src/shared/mobile-protocol'
-import type { Question } from '../../src/shared/types'
+import type { Artifact, Question } from '../../src/shared/types'
 
 export interface Attention {
   termId: string
@@ -29,6 +29,8 @@ export interface State {
   attention: Attention | null
   /** открытые вопросы сессий владельцу */
   questions: Question[]
+  /** артефакты сессий: отчёты, ссылки */
+  artifacts: Artifact[]
 }
 
 let state: State = {
@@ -41,7 +43,8 @@ let state: State = {
   screenLines: {},
   screenHistory: {},
   attention: null,
-  questions: []
+  questions: [],
+  artifacts: []
 }
 const listeners = new Set<() => void>()
 
@@ -64,6 +67,7 @@ export function applyHostMsg(msg: HostMsg): void {
     })
   }
   else if (msg.t === 'questions') setState({ questions: msg.list })
+  else if (msg.t === 'artifacts') setState({ artifacts: msg.list })
   else if (msg.t === 'attention') {
     setState({
       attention: { termId: msg.termId, status: msg.status, message: msg.message, completed: msg.completed, at: Date.now() }

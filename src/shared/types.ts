@@ -84,11 +84,30 @@ export type QuestionAnswer =
   | { kind: 'text'; text: string }
   | { kind: 'option'; index: number }
 
+/**
+ * Артефакт сессии — итоговый результат работы (отчёт, ссылка), зарегистрированный командой advterm-artifact.
+ * Принадлежит сессии Claude: виден у терминала, в котором эта сессия сейчас открыта; возобновил сессию —
+ * список вернулся. Артефакты сессий, не привязанных ни к одному терминалу, хранятся ARTIFACT_ORPHAN_TTL
+ */
+export interface Artifact {
+  /** `<sessionId>:<id из advterm-artifact>` */
+  id: string
+  sessionId: string
+  title: string
+  /** ссылка (http/https) или путь к файлу — одно из двух */
+  url?: string
+  path?: string
+  note?: string
+  createdAt: number
+}
+
 export interface AppState {
   folders: FolderInfo[]
   terminals: TermInfo[]
   /** открытые вопросы сессий владельцу (панель «Вопросы») */
   questions: Question[]
+  /** артефакты сессий (окно «Артефакты»), не больше ARTIFACTS_MAX на сессию */
+  artifacts: Artifact[]
   activeFolderId: string
   /** установлены ли hooks Claude Code (проверяется при старте) */
   hooksInstalled: boolean
@@ -279,6 +298,8 @@ export const IPC = {
   claudeStatus: 'claude:status', // on (ClaudeStatusEvent)
   questionAnswer: 'question:answer', // invoke (id, QuestionAnswer) — ответ уходит в сессию
   questionDismiss: 'question:dismiss', // invoke (id) — снять вопрос без ответа
+  artifactRemove: 'artifact:remove', // invoke (id)
+  artifactOpen: 'artifact:open', // invoke (id, reveal) — ссылку в браузере / файл в программе; reveal — показать в Finder
 
   // ui
   uiSetFocusedTerm: 'ui:setFocusedTerm', // send (id | null) — для подавления уведомлений
@@ -354,6 +375,9 @@ export interface AdvTermApi {
   /** ответить на вопрос сессии (панель «Вопросы») */
   answerQuestion(id: string, answer: QuestionAnswer): Promise<void>
   dismissQuestion(id: string): Promise<void>
+  /** артефакты сессий (окно «Артефакты») */
+  removeArtifact(id: string): Promise<void>
+  openArtifact(id: string, reveal?: boolean): Promise<void>
 
   // ui
   setFocusedTerm(id: string | null): void

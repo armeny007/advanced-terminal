@@ -1,7 +1,7 @@
 // Протокол «приложение на Mac (host) ↔ мобильное приложение (client)» через релей.
 // Сообщения — JSON, зашифрованный на концах (ChaCha20-Poly1305, ключ из секрета сопряжения).
 // Этот файл импортируется мобильным приложением (mobile/) только как типы — держать без кода.
-import type { ClaudeStatus, Question, QuestionAnswer } from './types'
+import type { Artifact, ClaudeStatus, Question, QuestionAnswer } from './types'
 
 export interface MobileFolder {
   id: string
@@ -45,6 +45,8 @@ export type HostMsg =
   | { t: 'attention'; termId: string; status: ClaudeStatus; message?: string; completed: boolean }
   /** открытые вопросы сессий владельцу — полный список при каждом изменении */
   | { t: 'questions'; list: Question[] }
+  /** артефакты сессий (отчёты, ссылки) — полный список при каждом изменении */
+  | { t: 'artifacts'; list: Artifact[] }
 
 export type MobileKey = 'enter' | 'esc' | 'up' | 'down' | 'left' | 'right' | 'tab' | 'shift-tab' | 'ctrl-c'
 
@@ -63,6 +65,8 @@ export type ClientMsg =
   /** ответ на вопрос сессии / снять вопрос без ответа */
   | { t: 'answer'; id: string; answer: QuestionAnswer }
   | { t: 'dismiss'; id: string }
+  /** убрать артефакт из списка */
+  | { t: 'artifactRemove'; id: string }
 
 /** Код сопряжения, который показывается в QR: advterm://pair?relay=…&key=… */
 export const PAIR_SCHEME = 'advterm://pair'

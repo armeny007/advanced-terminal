@@ -47,7 +47,7 @@ export function findQuestionByKey(store: Store, key: string): Question | undefin
 }
 
 /** поля advterm-ask приходят в base64 — JSON без экранирования в bash */
-const b64 = (v: unknown): string => (typeof v === 'string' ? Buffer.from(v, 'base64').toString('utf8') : '')
+export const b64 = (v: unknown): string => (typeof v === 'string' ? Buffer.from(v, 'base64').toString('utf8') : '')
 
 /** варианты из advterm-ask: через `|`, а если его нет — через запятую (подписи с запятыми требуют `|`) */
 export function parseOptions(raw: string): QuestionOption[] {

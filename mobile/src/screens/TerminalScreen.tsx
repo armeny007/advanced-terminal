@@ -67,6 +67,9 @@ export function TerminalScreen({ route, navigation }: NativeStackScreenProps<Rou
   const history = useStore((s) => s.screenHistory[termId])
   const hostOnline = useStore((s) => s.hostOnline)
   const questionCount = useStore((s) => s.questions.filter((q) => q.termId === termId).length)
+  const artifactCount = useStore(
+    (s) => s.artifacts.filter((a) => term?.claudeSessionId && a.sessionId === term.claudeSessionId).length
+  )
   const [text, setText] = useState('')
   const [fontSize, setFontSize] = useState(11)
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null)
@@ -119,6 +122,9 @@ export function TerminalScreen({ route, navigation }: NativeStackScreenProps<Rou
         <View style={s.headerRight}>
           <Pressable onPress={() => navigation.navigate('Questions', { termId })} hitSlop={10}>
             <Text style={s.headerBtn}>Вопросы{questionCount > 0 ? ` ${questionCount}` : ''}</Text>
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('Artifacts', { termId })} hitSlop={10}>
+            <Text style={s.headerBtn}>📎{artifactCount > 0 ? ` ${artifactCount}` : ''}</Text>
           </Pressable>
           <Pressable onPress={menu} hitSlop={10}>
             <Text style={{ color: C.accent, fontSize: 22 }}>⋯</Text>

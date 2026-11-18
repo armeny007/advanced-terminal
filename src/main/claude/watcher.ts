@@ -9,6 +9,7 @@ import { EVENTS_DIR } from '../paths'
 import { send } from '../runtime'
 import { emitAttention } from '../attention'
 import { notifyStatus } from './notifications'
+import { handleArtifactEvent } from './artifacts'
 import { clearToolQuestions, handleAskEvent, handleToolQuestion } from './questions'
 
 interface EventPayload {
@@ -124,6 +125,10 @@ async function processFile(store: Store, fileName: string, terminated: Set<strin
   lastActivity.set(termId, Date.now()) // любое событие = признак активности
   if (hookEvent === 'question') {
     handleAskEvent(store, termId, payload)
+    return
+  }
+  if (hookEvent === 'artifact') {
+    handleArtifactEvent(store, termId, payload)
     return
   }
   if (payload.tool_name === 'AskUserQuestion' && (hookEvent === 'PreToolUse' || hookEvent === 'PostToolUse')) {

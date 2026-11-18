@@ -53,6 +53,8 @@ export function TerminalCard({
   onToggleMaximize,
   questions,
   onOpenQuestions,
+  artifactCount,
+  onOpenArtifacts,
   onNewClaudeSession,
   onOpenSessions,
   onChangeCwd,
@@ -69,6 +71,8 @@ export function TerminalCard({
   /** вопросы сессии владельцу (актуальные и отложенные) */
   questions: Question[]
   onOpenQuestions: (term: TermInfo) => void
+  artifactCount: number
+  onOpenArtifacts: (term: TermInfo) => void
   onNewClaudeSession: (term: TermInfo) => void
   onOpenSessions: (bindTermId: string, cwd: string) => void
   onChangeCwd: (term: TermInfo) => void
@@ -315,6 +319,11 @@ export function TerminalCard({
             >
               ❓ {qActive > 0 ? qActive : ''}
               {questions.length > qActive ? `${qActive > 0 ? ' · ' : ''}${questions.length - qActive} отл.` : ''}
+            </button>
+          )}
+          {artifactCount > 0 && (
+            <button className="icon-btn" title="Артефакты сессии: отчёты и ссылки" onClick={() => onOpenArtifacts(term)}>
+              📎 {artifactCount}
             </button>
           )}
           <Menu

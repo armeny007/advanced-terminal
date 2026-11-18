@@ -1322,3 +1322,21 @@ textarea:focus {
   color: var(--text);
   font-size: 12px;
 }
+
+/* окно «Артефакты»: ссылка/путь и кнопка «в Finder» */
+.a-where {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 4px 22px;
+  min-width: 0;
+}
+.a-target {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.a-where .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

@@ -11,6 +11,7 @@ import { PairScreen } from './src/screens/PairScreen'
 import { TerminalsScreen } from './src/screens/TerminalsScreen'
 import { TerminalScreen } from './src/screens/TerminalScreen'
 import { QuestionsScreen } from './src/screens/QuestionsScreen'
+import { ArtifactsScreen } from './src/screens/ArtifactsScreen'
 
 const Stack = createNativeStackNavigator<Routes>()
 
@@ -47,6 +48,7 @@ export default function App(): React.JSX.Element {
           <Stack.Screen name="Terminals" component={TerminalsScreen} options={{ title: 'Терминалы' }} />
           <Stack.Screen name="Terminal" component={TerminalScreen} />
           <Stack.Screen name="Questions" component={QuestionsScreen} options={{ title: 'Вопросы' }} />
+          <Stack.Screen name="Artifacts" component={ArtifactsScreen} options={{ title: 'Артефакты' }} />
         </Stack.Navigator>
       ) : (
         <PairScreen />

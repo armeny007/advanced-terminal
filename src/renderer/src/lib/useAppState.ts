@@ -5,6 +5,7 @@ import { DEFAULT_CLAUDE_LAUNCH, DEFAULT_MOBILE, DEFAULT_TELEGRAM } from '../../.
 const EMPTY: AppState = {
   folders: [],
   questions: [],
+  artifacts: [],
   terminals: [],
   activeFolderId: '',
   hooksInstalled: true,

@@ -1,11 +1,12 @@
 // Интеграция с Claude Code: hooks, статус-машина, сессии, usage, worktrees.
+import { shell } from 'electron'
 import type { IpcMain } from 'electron'
 import { chmodSync, mkdirSync, writeFileSync } from 'fs'
 import type { ProjectConfig, QuestionAnswer } from '../../shared/types'
 import { IPC } from '../../shared/types'
 import type { PtyManager, Store } from '../contracts'
-import { ADVTERM_DIR, ASK_SCRIPT, BIN_DIR, EVENTS_DIR, HOOK_SCRIPT } from '../paths'
-import { ASK_SCRIPT_CONTENT, HOOK_SCRIPT_CONTENT, hooksInstalled, installHooks } from './hooks'
+import { ADVTERM_DIR, ARTIFACT_SCRIPT, ASK_SCRIPT, BIN_DIR, EVENTS_DIR, HOOK_SCRIPT } from '../paths'
+import { ARTIFACT_SCRIPT_CONTENT, ASK_SCRIPT_CONTENT, HOOK_SCRIPT_CONTENT, hooksInstalled, installHooks } from './hooks'
 import { answerQuestion } from './questions'
 import { listSessions } from './sessions'
 import { getUsage } from './usage'
@@ -22,6 +23,8 @@ export function initClaude(ipcMain: IpcMain, store: Store, ptyManager: PtyManage
   mkdirSync(BIN_DIR, { recursive: true })
   writeFileSync(ASK_SCRIPT, ASK_SCRIPT_CONTENT)
   chmodSync(ASK_SCRIPT, 0o755)
+  writeFileSync(ARTIFACT_SCRIPT, ARTIFACT_SCRIPT_CONTENT)
+  chmodSync(ARTIFACT_SCRIPT, 0o755)
 
   // хуки уже стоят — молча дописываем события, появившиеся в новых версиях (идемпотентно)
   if (hooksInstalled()) installHooks()
@@ -42,6 +45,14 @@ export function initClaude(ipcMain: IpcMain, store: Store, ptyManager: PtyManage
     answerQuestion({ store, pty: ptyManager }, id, answer)
   )
   ipcMain.handle(IPC.questionDismiss, (_e, id: string) => store.removeQuestion(id))
+  ipcMain.handle(IPC.artifactRemove, (_e, id: string) => store.removeArtifact(id))
+  ipcMain.handle(IPC.artifactOpen, async (_e, id: string, reveal: boolean) => {
+    const a = store.getState().artifacts.find((x) => x.id === id)
+    if (!a) return
+    if (a.url) await shell.openExternal(a.url)
+    else if (a.path && reveal) shell.showItemInFolder(a.path)
+    else if (a.path) await shell.openPath(a.path)
+  })
 
   ipcMain.handle(IPC.wtList, (_e, projectPath: string) => listWorktrees(projectPath))
   ipcMain.handle(

@@ -9,6 +9,7 @@ import type {
   ClaudeLaunchOptions,
   FolderInfo,
   ProjectConfig,
+  Artifact,
   Question,
   TelegramSettings,
   MobileSettings,
@@ -17,11 +18,15 @@ import type {
 import { DEFAULT_CLAUDE_LAUNCH, DEFAULT_MOBILE, DEFAULT_TELEGRAM } from '../shared/types'
 import { parseOptions } from './claude/questions'
 
+/** сколько держим артефакты сессии, которая ни к одному терминалу не привязана */
+const ARTIFACT_ORPHAN_TTL = 30 * 24 * 3600 * 1000
+
 /** Персистируемая часть состояния (hooksInstalled не сохраняется) */
 interface PersistedState {
   folders: FolderInfo[]
   terminals: TermInfo[]
   questions: Question[]
+  artifacts: Artifact[]
   activeFolderId: string
   projectConfigs: Record<string, ProjectConfig>
   autoResumeSessions: boolean
@@ -46,6 +51,7 @@ function defaultState(): PersistedState {
     folders: seed,
     terminals: [],
     questions: [],
+    artifacts: [],
     activeFolderId: seed[0].id,
     projectConfigs: {},
     autoResumeSessions: false,
@@ -75,6 +81,11 @@ function loadState(file: string): PersistedState {
         ...q,
         options: q.options.flatMap((o) => (o.label.includes('|') ? parseOptions(o.label) : [o]))
       })),
+      // артефакты сессий, не открытых ни в одном терминале, — не вечно: сессию могли удалить
+      artifacts: (Array.isArray(raw.artifacts) ? raw.artifacts : []).filter(
+        (a) =>
+          terminals.some((t) => t.claudeSessionId === a.sessionId) || Date.now() - a.createdAt < ARTIFACT_ORPHAN_TTL
+      ),
       activeFolderId,
       projectConfigs: raw.projectConfigs && typeof raw.projectConfigs === 'object' ? raw.projectConfigs : {},
       autoResumeSessions: raw.autoResumeSessions === true,
@@ -95,6 +106,7 @@ export function createStore(): Store {
     folders: persisted.folders,
     terminals: persisted.terminals,
     questions: persisted.questions,
+    artifacts: persisted.artifacts,
     activeFolderId: persisted.activeFolderId,
     hooksInstalled: false,
     detachedFolderIds: [],
@@ -117,6 +129,7 @@ export function createStore(): Store {
       folders: state.folders,
       terminals: state.terminals,
       questions: state.questions,
+      artifacts: state.artifacts,
       activeFolderId: state.activeFolderId,
       projectConfigs,
       autoResumeSessions: state.autoResumeSessions,
@@ -246,6 +259,19 @@ export function createStore(): Store {
     clearQuestions: (termId) => {
       if (!state.questions.some((q) => q.termId === termId)) return
       state.questions = state.questions.filter((q) => q.termId !== termId)
+      commit()
+    },
+
+    upsertArtifact: (a) => {
+      const idx = state.artifacts.findIndex((x) => x.id === a.id)
+      if (idx === -1) state.artifacts.push(a)
+      else state.artifacts[idx] = a
+      commit()
+    },
+    removeArtifact: (id) => {
+      const idx = state.artifacts.findIndex((x) => x.id === id)
+      if (idx === -1) return
+      state.artifacts.splice(idx, 1)
       commit()
     },
 
