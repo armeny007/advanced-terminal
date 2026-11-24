@@ -100,7 +100,9 @@ export function TerminalCard({
       fontFamily: 'SF Mono, Menlo, monospace',
       cursorBlink: true,
       theme: THEME,
-      allowProposedApi: true
+      allowProposedApi: true,
+      // гиперссылки (OSC 8) Claude Code: по умолчанию xterm открыл бы окно Electron
+      linkHandler: { activate: (_e, uri) => void window.api.openUrl(uri) }
     })
     const fit = new FitAddon()
     const search = new SearchAddon()
@@ -321,11 +323,9 @@ export function TerminalCard({
               {questions.length > qActive ? `${qActive > 0 ? ' · ' : ''}${questions.length - qActive} отл.` : ''}
             </button>
           )}
-          {artifactCount > 0 && (
-            <button className="icon-btn" title="Артефакты сессии: отчёты и ссылки" onClick={() => onOpenArtifacts(term)}>
-              📎 {artifactCount}
-            </button>
-          )}
+          <button className="icon-btn" title="Артефакты сессии: отчёты и ссылки" onClick={() => onOpenArtifacts(term)}>
+            📎{artifactCount > 0 ? ` ${artifactCount}` : ''}
+          </button>
           <Menu
             align="right"
             trigger={(_o, toggle) => (

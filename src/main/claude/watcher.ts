@@ -10,6 +10,7 @@ import { send } from '../runtime'
 import { emitAttention } from '../attention'
 import { notifyStatus } from './notifications'
 import { handleArtifactEvent } from './artifacts'
+import { refreshModel, startModelWatch } from './model'
 import { clearToolQuestions, handleAskEvent, handleToolQuestion } from './questions'
 
 interface EventPayload {
@@ -44,6 +45,9 @@ export function startWatcher(store: Store): void {
   }, 1000)
   // обработать файлы, накопившиеся до старта
   void scan(store)
+  // модель сессий могла смениться, пока приложение было закрыто
+  for (const t of store.getState().terminals) void refreshModel(store, t.id)
+  startModelWatch(store)
 }
 
 /** Опустить до idle терминалы, «застрявшие» в working без событий (Stop не пришёл) */
@@ -180,6 +184,10 @@ async function processFile(store: Store, fileName: string, terminated: Set<strin
 
   patch.status = status
   const updated = store.updateTerminal(termId, patch)
+  // /model хуков не шлёт — модель перечитываем на границах хода
+  if (hookEvent === 'SessionStart' || hookEvent === 'UserPromptSubmit' || hookEvent === 'Stop') {
+    void refreshModel(store, termId)
+  }
 
   const ev: ClaudeStatusEvent = {
     termId,

@@ -47,6 +47,8 @@ export interface TermInfo {
   archived?: boolean
   /** удалённый хост (алиас/user@host из ~/.ssh/config): shell запускается через ssh; null/нет — локально */
   sshHost?: string | null
+  /** модель сессии: id последнего ответа или название, выбранное через /model; нет — неизвестна */
+  model?: string | null
 }
 
 /** Вариант ответа на вопрос (у вопросов инструмента AskUserQuestion — из самого инструмента) */
@@ -300,6 +302,7 @@ export const IPC = {
   questionDismiss: 'question:dismiss', // invoke (id) — снять вопрос без ответа
   artifactRemove: 'artifact:remove', // invoke (id)
   artifactOpen: 'artifact:open', // invoke (id, reveal) — ссылку в браузере / файл в программе; reveal — показать в Finder
+  openUrl: 'shell:open-url', // invoke (url) — ссылка из терминала: Chrome, обычный профиль, новое окно
 
   // ui
   uiSetFocusedTerm: 'ui:setFocusedTerm', // send (id | null) — для подавления уведомлений
@@ -378,6 +381,8 @@ export interface AdvTermApi {
   /** артефакты сессий (окно «Артефакты») */
   removeArtifact(id: string): Promise<void>
   openArtifact(id: string, reveal?: boolean): Promise<void>
+  /** ссылка из текста терминала — в Chrome (обычный профиль, новое окно) */
+  openUrl(url: string): Promise<void>
 
   // ui
   setFocusedTerm(id: string | null): void

@@ -231,7 +231,6 @@ export default function App({ soloFolderId }: { soloFolderId?: string }): React.
           onToggleSidebar={toggleSidebar}
           onSetView={setView}
           onOpenQuestions={() => setModal({ type: 'questions', termId: null })}
-          onOpenArtifacts={() => setModal({ type: 'artifacts', termId: null })}
           onOpenSessions={() => setModal({ type: 'sessions', bindTermId: null, filterCwd: null })}
           onOpenSettings={() => setModal({ type: 'telegram' })}
           onOpenMobile={() => setModal({ type: 'mobile' })}

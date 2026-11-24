@@ -55,7 +55,7 @@ function isNoise(t: string): boolean {
   )
 }
 
-async function readTail(file: string): Promise<{ chunk: string; truncated: boolean }> {
+export async function readTail(file: string): Promise<{ chunk: string; truncated: boolean }> {
   const { size } = await stat(file)
   const start = Math.max(0, size - TAIL_BYTES)
   const fh = await open(file, 'r')

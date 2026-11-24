@@ -5,6 +5,7 @@ import { chmodSync, mkdirSync, writeFileSync } from 'fs'
 import type { ProjectConfig, QuestionAnswer } from '../../shared/types'
 import { IPC } from '../../shared/types'
 import type { PtyManager, Store } from '../contracts'
+import { openInChrome } from '../browser'
 import { ADVTERM_DIR, ARTIFACT_SCRIPT, ASK_SCRIPT, BIN_DIR, EVENTS_DIR, HOOK_SCRIPT } from '../paths'
 import { ARTIFACT_SCRIPT_CONTENT, ASK_SCRIPT_CONTENT, HOOK_SCRIPT_CONTENT, hooksInstalled, installHooks } from './hooks'
 import { answerQuestion } from './questions'
@@ -53,6 +54,7 @@ export function initClaude(ipcMain: IpcMain, store: Store, ptyManager: PtyManage
     else if (a.path && reveal) shell.showItemInFolder(a.path)
     else if (a.path) await shell.openPath(a.path)
   })
+  ipcMain.handle(IPC.openUrl, (_e, url: string) => openInChrome(url))
 
   ipcMain.handle(IPC.wtList, (_e, projectPath: string) => listWorktrees(projectPath))
   ipcMain.handle(

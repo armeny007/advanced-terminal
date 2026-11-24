@@ -52,6 +52,7 @@ const api: AdvTermApi = {
   dismissQuestion: (id) => ipcRenderer.invoke(IPC.questionDismiss, id),
   removeArtifact: (id) => ipcRenderer.invoke(IPC.artifactRemove, id),
   openArtifact: (id, reveal) => ipcRenderer.invoke(IPC.artifactOpen, id, reveal === true),
+  openUrl: (url) => ipcRenderer.invoke(IPC.openUrl, url),
 
   // ui
   setFocusedTerm: (id) => ipcRenderer.send(IPC.uiSetFocusedTerm, id),

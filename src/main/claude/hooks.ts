@@ -26,6 +26,14 @@ const BACKUP_PATH = CLAUDE_SETTINGS + '.advterm-backup'
 export const HOOK_SCRIPT_CONTENT = `#!/bin/bash
 # Advanced Terminal: пересылает события hooks Claude Code в приложение
 [ -n "$ADVTERM_TERM_ID" ] || exit 0
+# вывод SessionStart Claude Code добавляет в контекст сессии — так она узнаёт о командах приложения
+if [ "$1" = SessionStart ]; then cat <<'CTX'
+Ты в терминале Advanced Terminal; у владельца есть панели «Вопросы» и «Артефакты» (и на телефоне).
+- Вопрос или просьбу о решении владельцу дублируй в панель: advterm-ask add --id Q1 --title "Коротко?" [--detail "…"] [--options "да|нет"]; когда решено: advterm-ask close --id Q1 --result "…".
+- Итоговый отчёт или важную ссылку регистрируй в том же сообщении, где о них сообщаешь: advterm-artifact add --id R1 --title "Название" (--url URL | --path файл) [--note "…"]; убрать: advterm-artifact remove --id R1. Только итоговые, не больше 10 на сессию; повторный add с тем же --id обновляет запись.
+- «В артефактах» для владельца — это список advterm-artifact, а не /artifacts Claude Code.
+CTX
+fi
 # удалённый хост (ssh): событие уходит по обратному туннелю в HTTP-приёмник приложения
 if [ -n "$ADVTERM_EVENTS_URL" ]; then
   curl -s -m 3 -X POST --data-binary @- "$ADVTERM_EVENTS_URL$ADVTERM_TERM_ID/\${1:-unknown}" >/dev/null 2>&1

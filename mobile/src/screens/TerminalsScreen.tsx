@@ -14,7 +14,6 @@ export function TerminalsScreen({ navigation }: NativeStackScreenProps<Routes, '
   const hostOnline = useStore((s) => s.hostOnline)
   const attention = useStore((s) => s.attention)
   const questions = useStore((s) => s.questions)
-  const artifactCount = useStore((s) => s.artifacts.length)
   const [collapsed, setCollapsed] = useState<string[]>([])
   const toggle = (id: string): void =>
     setCollapsed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
@@ -44,13 +43,10 @@ export function TerminalsScreen({ navigation }: NativeStackScreenProps<Routes, '
               Вопросы{questions.length > 0 ? ` ${questions.length}` : ''}
             </Text>
           </Pressable>
-          <Pressable onPress={() => navigation.navigate('Artifacts')} hitSlop={10}>
-            <Text style={{ color: C.accent, fontSize: 15 }}>📎{artifactCount > 0 ? ` ${artifactCount}` : ''}</Text>
-          </Pressable>
         </View>
       )
     })
-  }, [navigation, questions.length, artifactCount])
+  }, [navigation, questions.length])
 
   return (
     <View style={s.root}>

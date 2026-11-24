@@ -75,7 +75,7 @@ export function Sidebar({
           return (
             <button
               key={t.id}
-              className={`sb-term ${t.archived ? 'archived' : ''} ${t.id === currentTermId ? 'current' : ''} ${dragId === t.id ? 'dragging' : ''} ${
+              className={`sb-term ${/fable/i.test(t.model ?? '') ? 'fable' : ''} ${t.archived ? 'archived' : ''} ${t.id === currentTermId ? 'current' : ''} ${dragId === t.id ? 'dragging' : ''} ${
                 over === `term:${t.id}` && dragId !== t.id ? 'drop-before' : ''
               }`}
               title={`${t.name} — ${STATUS_LABEL[t.status]}\n${t.cwd}`}
@@ -102,6 +102,11 @@ export function Sidebar({
                 {t.name}
               </span>
               {t.sshHost && <span className="sb-ssh">⇅</span>}
+              {/fable/i.test(t.model ?? '') && (
+                <span className="sb-fable" title={`Модель: ${t.model}`}>
+                  Fable
+                </span>
+              )}
               {hasQ && (
                 <span
                   className={`sb-q ${hasOpenQ ? '' : 'all-deferred'}`}

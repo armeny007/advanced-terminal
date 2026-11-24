@@ -4,6 +4,7 @@ import type { IpcMain } from 'electron'
 import { join } from 'path'
 import { IPC } from '../shared/types'
 import type { Store } from './contracts'
+import { openInChrome } from './browser'
 import { runtime } from './runtime'
 
 const WIN_OPTS = {
@@ -20,6 +21,11 @@ const WIN_OPTS = {
 
 /** Загрузить renderer; hash задаёт режим отдельной папки (#folder=<id>) */
 function loadRenderer(win: BrowserWindow, hash?: string): void {
+  // своих окон-браузеров не открываем: веб-ссылки — в Chrome
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    openInChrome(url)
+    return { action: 'deny' }
+  })
   const base = process.env['ELECTRON_RENDERER_URL']
   if (base) {
     win.loadURL(hash ? `${base}#${hash}` : base)
