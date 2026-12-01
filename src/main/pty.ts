@@ -157,6 +157,23 @@ export function initPty(ipcMain: IpcMain, store: Store): PtyManager {
     return store.updateTerminal(id, { sshHost: host, cwd: nextCwd, alive: true, status: 'none' })
   }
 
+  // сессия в архиве не работает: shell убиваем вместе с Claude, привязка к сессии остаётся
+  // (транскрипт, вопросы и артефакты на месте); при возврате — новый shell и resume
+  function setArchived(id: string, archived: boolean): void {
+    const t = store.getTerminal(id)
+    if (!t) return
+    if (archived) {
+      killTerminal(id)
+      store.updateTerminal(id, { archived, alive: false, status: 'none' })
+      return
+    }
+    store.updateTerminal(id, { archived })
+    if (ptys.has(id)) return
+    spawnShell(id, t.cwd, t.sshHost)
+    store.updateTerminal(id, { alive: true, status: 'none' })
+    if (t.claudeSessionId) runClaude(id, 'resume', t.claudeSessionId)
+  }
+
   function runClaude(id: string, mode: RunClaudeMode, sessionId?: string, extraArgs?: string): void {
     const p = ptys.get(id)
     if (!p) return
@@ -219,6 +236,10 @@ export function initPty(ipcMain: IpcMain, store: Store): PtyManager {
 
   // восстановление раскладки после перезапуска приложения: те же id, новые shell'ы
   for (const t of store.getState().terminals) {
+    if (t.archived) {
+      store.updateTerminal(t.id, { alive: false, status: 'none' }) // архив не запускаем
+      continue
+    }
     spawnShell(t.id, t.cwd, t.sshHost)
     store.updateTerminal(t.id, { alive: true })
   }
@@ -274,9 +295,7 @@ export function initPty(ipcMain: IpcMain, store: Store): PtyManager {
   ipcMain.handle(IPC.termMove, (_e, id: string, folderId: string, beforeId: string | null) => {
     store.moveTerminal(id, folderId, beforeId)
   })
-  ipcMain.handle(IPC.termSetArchived, (_e, id: string, archived: boolean) => {
-    store.updateTerminal(id, { archived })
-  })
+  ipcMain.handle(IPC.termSetArchived, (_e, id: string, archived: boolean) => setArchived(id, archived))
   ipcMain.handle(IPC.termBindSession, (_e, id: string, sessionId: string | null) => {
     store.updateTerminal(id, { claudeSessionId: sessionId })
   })
@@ -324,6 +343,7 @@ export function initPty(ipcMain: IpcMain, store: Store): PtyManager {
     restartTerminal,
     setTerminalCwd,
     setTerminalSsh,
+    setArchived,
     runClaude,
     getRecentOutput,
     onOutput,

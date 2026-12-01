@@ -236,7 +236,7 @@ export function initMobile(ipcMain: IpcMain, store: Store, pty: PtyManager): voi
         else A.restart(deps, msg.termId)
         return
       case 'archive':
-        store.updateTerminal(msg.termId, { archived: msg.archived })
+        pty.setArchived(msg.termId, msg.archived)
         return
       case 'newterm':
         A.createTerminal(deps, msg.folderId)

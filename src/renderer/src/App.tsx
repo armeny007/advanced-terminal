@@ -72,7 +72,7 @@ export default function App({ soloFolderId }: { soloFolderId?: string }): React.
   useEffect(() => {
     if (solo || startupDone.current || state.folders.length === 0) return
     startupDone.current = true
-    const resumable = state.terminals.filter((t) => t.claudeSessionId && t.status === 'none')
+    const resumable = state.terminals.filter((t) => t.claudeSessionId && t.status === 'none' && !t.archived)
     if (resumable.length === 0) return
     if (state.autoResumeSessions) resumeAll(resumable)
     else setResumeList(resumable)

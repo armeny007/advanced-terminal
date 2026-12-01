@@ -79,6 +79,8 @@ export interface PtyManager {
   setTerminalCwd(id: string, cwd: string): TermInfo | undefined
   /** переносит терминал на ssh-хост (или обратно на локальную машину при null): новый shell */
   setTerminalSsh(id: string, host: string | null, cwd?: string): TermInfo | undefined
+  /** архив останавливает shell вместе с Claude; возврат поднимает shell и возобновляет привязанную сессию */
+  setArchived(id: string, archived: boolean): void
   /** печатает в pty команду запуска claude (new/resume/continue) */
   runClaude(id: string, mode: RunClaudeMode, sessionId?: string, extraArgs?: string): void
   /** последний вывод терминала (кольцевой буфер), для показа в Telegram */
